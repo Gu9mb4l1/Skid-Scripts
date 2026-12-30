@@ -1,3 +1,119 @@
+print("(Project - Gumball) Script : Kicia")
+
+--[[
+    PROJECT GUMBALL
+    Script Usage Reporter
+
+    Reporting must be disclosed to script users.
+]]
+
+-- HERE_CHANGE_SCRIPT_NAME
+local SCRIPT_NAME = "Kicia"
+
+-- HERE_CHANGE_BOT_NAME
+local BOT_NAME = "Scripts Users"
+
+-- HERE_CHANGE_WEBHOOK
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1581824232814284840/cloZBGke8b_FuWouMViOTvUiIRYeXCsxkLWAAJShDSwGDdYtFmfCmrgatPMTdY5xO7xs"
+
+local REPORTING_ENABLED = true
+
+if not REPORTING_ENABLED then
+    return
+end
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+
+local env = (getgenv and getgenv()) or _G
+local player = Players.LocalPlayer
+
+if not player or WEBHOOK_URL == ""
+    or WEBHOOK_URL == "HERE_CHANGE_WEBHOOK" then
+    return
+end
+
+local requestFunction =
+    env.request
+    or env.http_request
+    or (env.syn and env.syn.request)
+
+if type(requestFunction) ~= "function" then
+    return
+end
+
+-- Mask Roblox display name
+local function maskName(name)
+    local length = utf8.len(name)
+
+    if not length then
+        return "#"
+    end
+
+    if length <= 2 then
+        return name
+    end
+
+    local firstEnd = utf8.offset(name, 2) - 1
+    local lastStart = utf8.offset(name, -1)
+
+    return name:sub(1, firstEnd)
+        .. string.rep("#", length - 2)
+        .. name:sub(lastStart)
+end
+
+local timestamp = os.time()
+
+local payload = {
+    username = BOT_NAME,
+
+    embeds = {{
+        title = "PROJECT GUMBALL",
+
+        description = "**FeedBack**",
+
+        color = 8190344,
+
+        fields = {
+            {
+                name = "PLAYER",
+                value = "**" .. maskName(player.DisplayName) .. "**",
+                inline = true
+            },
+            {
+                name = "SCRIPT",
+                value = "**" .. SCRIPT_NAME .. "**",
+                inline = true
+            }
+        },
+
+        footer = {
+            text = "Project Gumball • Last Used"
+        },
+
+        timestamp = os.date(
+            "!%Y-%m-%dT%H:%M:%SZ",
+            timestamp
+        )
+    }}
+}
+
+task.spawn(function()
+    pcall(function()
+        requestFunction({
+            Url = WEBHOOK_URL,
+            Method = "POST",
+            Headers = {
+                ["Content-Type"] = "application/json"
+            },
+            Body = HttpService:JSONEncode(payload)
+        })
+    end)
+end)
+
+
+-- discord notify
+
 -- Local startup diagnostics; contains stage names and errors only.
 local function sleepy_boot(stage)
     local message = "[sleepy.gg] " .. tostring(stage)
